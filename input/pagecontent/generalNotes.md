@@ -177,6 +177,24 @@ Appointments and rescheduled events are not recorded in the AIR.
 
 In future, a consumer’s CarePlan resources will present Immunization and ImmunizationRecommendation together for each antigen group, where matching.
 
+### Privacy criteria for legacy upsert records
+
+When an Immunization is received through <code>$upsert</code> (and is not from the HealthLink broker), AIR applies a privacy criteria check before storing the record. Check on legacy records with:
+* <code>occurrenceDateTime</code> before 2023-12-03 when no matching ImmSOT record exists. 
+
+It is intended to prevent storing migrated or unverified legacy data for consumers who opted off NIR or for whom there is insufficient migration history.
+
+The record is rejected if one or more of these privacy risk conditions apply:
+
+* the consumer has an opt-off status;
+* no NIR records exist for the consumer;
+* the consumer was born before 2006; or
+* the request does not contain a meta tag with system <code>https://standards.digital.health.nz/ns/air-processing-terms</code> and code <code>edit</code>.
+
+The <code>edit</code> tag means that processing consent has been given. It SHALL be present on legacy <code>$upsert</code> Immunization resources in scope of this check. A matching existing ImmSOT record or an incoming record from the HealthLink broker is exempt from this privacy rejection check.
+
+Rejected records SHALL NOT be committed to the <code>immunisation_event</code> table. Substantive immunisation event data SHALL also not be retained in application logs for records rejected by this check.
+
 ### Errors
 #### System failures and rejection responses
 Errors fall into several categories that depend on the issue and request type.

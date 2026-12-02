@@ -45,9 +45,18 @@ Post a full set of immunisation resource details. See below. The FHIR specificat
 ~~~json
 {
    "resource": {
-       "resourceType": "Immunization",
-       "patient": {
-           "reference": "https://api.hip.digital.health.nz/fhir/nhi/v1/Patient/ZZZ7541",
+     "resourceType": "Immunization",
+     "meta": {
+       "tag": [
+         {
+           "system": "https://standards.digital.health.nz/ns/air-processing-terms",
+           "code": "edit",
+           "display": "Processing consent has been given"
+         }
+       ]
+     },
+     "patient": {
+       "reference": "https://api.hip.digital.health.nz/fhir/nhi/v1/Patient/ZZZ7541",
            "identifier": {
                "system": "https://standards.digital.health.nz/ns/nhi-id",
                "value": "ZZZ7541"
@@ -176,6 +185,25 @@ AIR returns the created or updated Immunization resource. If there were any fail
     }
 }
 ~~~
+
+##### Privacy criteria failure response
+
+For a legacy <code>$upsert</code> received outside the HealthLink broker flow, AIR returns HTTP 422 and an OperationOutcome when the privacy criteria are not met. Substantive immunisation event data SHALL NOT be included in the rejection response or retained in application logs.
+
+```json
+{
+  "resourceType": "OperationOutcome",
+  "issue": [
+    {
+      "severity": "error",
+      "code": "processing",
+      "diagnostics": "Upsert rejection BORN_BEFORE_2006"
+    }
+  ]
+}
+```
+
+This response is returned only after the consumer onboarding and privacy risk checks determine that the record has no matching ImmSOT record, predates 2023-12-03, and meets at least one privacy risk condition.
 
 ##### patient-identifier-immutable in the response
 

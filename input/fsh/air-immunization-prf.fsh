@@ -21,6 +21,9 @@ Description: "This is the AIR Immunization Profile, to be used for immunisation 
 * meta.extension contains air-modified-by named ModifiedBy 0..1
 * meta.extension contains http://hl7.org/fhir/StructureDefinition/firstCreated named CreatedDate 0..1
 
+// AIR processing outcome and consent tags, including the edit tag for legacy $upsert records.
+* meta.tag from air-processing-terms-code (example)
+
 
 // bind status reason to local value set
 * statusReason from air-status-reason-code (preferred)

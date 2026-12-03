@@ -25,4 +25,9 @@ yq -i ".info.version |= \"${VERSION}\"" immsot-ig-template-local/package/content
 # copy the openapi spec into the published outputs
 cp immsot-ig-template-local/package/content/*.yaml output
 
+# if publisher generated a language folder (e.g. output/en/), also copy the specs there
+if [[ -d output/en ]]; then
+    cp immsot-ig-template-local/package/content/*.yaml output/en
+fi
+
 echo "✅ post-build.sh complete"

@@ -16,4 +16,4 @@ awk '
     next
 }
 { print }
-' output/history.html > temp/history.html.tmp && mv temp/history.html.tmp output/history.html
+' output/en/history.html > output/en/history.html.tmp && mv output/en/history.html.tmp output/en/history.html

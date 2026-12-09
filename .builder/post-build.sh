@@ -10,10 +10,10 @@ if [[ ${ENV} == "uat" || ${ENV} == "prod" ]]; then
 fi;
 
 echo running PlantUML ...
- ./.builder/scripts/genPlantumlImages.sh
+ ./.builder/scripts/post_genPlantumlImages.sh
 
 echo running raw image generation ...
-./.builder/scripts/genRawImages.sh
+./.builder/scripts/post_copyRawImages.sh
 
 echo versioning ImmSotAPI.yaml
 
@@ -28,6 +28,7 @@ cp immsot-ig-template-local/package/content/*.yaml output
 # if publisher generated a language folder (e.g. output/en/), also copy the specs there
 if [[ -d output/en ]]; then
     cp immsot-ig-template-local/package/content/*.yaml output/en
+    cp output/*.zip output/en
 fi
 
 echo "✅ post-build.sh complete"

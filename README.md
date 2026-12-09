@@ -56,6 +56,27 @@ You can also run the BASE image but the user will be root and it screws with the
 * `docker run -v "$(pwd):/workspace" -w /workspace -it air-api-fhir-ig-dev:latest bash` (interactive)
 * `docker run -v "$(pwd):/workspace" -w /workspace -it air-api-fhir-ig-dev:latest ./build-ig.sh` (non-interactive)
 
+# Finding dead links
+Find relative local dead links
+```bash
+lychee `ls output/en/*.html` | sort -u | grep "\[ERROR\] file"
+```
+
+Known at the time of recording
+```log
+[ERROR] file:///home/bsmith/Source/air-fhir-ig-worktree/uat/output/en/assets/AIR_Compliance%20-%20Template%20v1.2.docx (at 481:105) | File not found. Check if file exists and path is correct
+[ERROR] file:///home/bsmith/Source/air-fhir-ig-worktree/uat/output/en/assets/css/fhir-ig.css (at 22:15) | File not found. Check if file exists and path is correct
+[ERROR] file:///home/bsmith/Source/air-fhir-ig-worktree/uat/output/en/branches/200-SNAPSHOT (at 378:36) | File not found. Check if file exists and path is correct
+[ERROR] file:///home/bsmith/Source/air-fhir-ig-worktree/uat/output/en/bulk-update.xml (at 415:34) | File not found. Check if file exists and path is correct
+[ERROR] file:///home/bsmith/Source/air-fhir-ig-worktree/uat/output/en/match.xml (at 430:34) | File not found. Check if file exists and path is correct
+[ERROR] file:///home/bsmith/Source/air-fhir-ig-worktree/uat/output/en/patient-history.xml (at 605:35) | File not found. Check if file exists and path is correct
+[ERROR] file:///home/bsmith/Source/air-fhir-ig-worktree/uat/output/en/Patient/ZET7992 (at 319:3352) | File not found. Check if file exists and path is correct
+[ERROR] file:///home/bsmith/Source/air-fhir-ig-worktree/uat/output/en/Patient/ZET7992 (at 319:6042) | File not found. Check if file exists and path is correct
+[ERROR] file:///home/bsmith/Source/air-fhir-ig-worktree/uat/output/en/reassign-schedules.xml (at 594:35) | File not found. Check if file exists and path is correct
+[ERROR] file:///home/bsmith/Source/air-fhir-ig-worktree/uat/output/en/unmatch.xml (at 440:34) | File not found. Check if file exists and path is correct
+[ERROR] file:///home/bsmith/Source/air-fhir-ig-worktree/uat/output/en/update-state.xml (at 583:35) | File not found. Check if file exists and path is correct
+[ERROR] file:///home/bsmith/Source/air-fhir-ig-worktree/uat/output/en/upsert.xml (at 400:34) | File not found. Check if file exists and path is correct
+```
 
 # Project layout
 

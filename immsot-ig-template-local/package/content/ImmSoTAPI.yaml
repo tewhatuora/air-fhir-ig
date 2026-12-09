@@ -2,7 +2,7 @@ openapi: 3.0.4
 info:
   title: AIR ImmSoT API
   description: "This API provides the ability to create, modify and retrieve Immunisation records from AIR ImmSoT database. It also allows reading and updating consumer records"
-  version: "1.27.0"
+  version: "1.30.0-SNAPSHOT"
 servers:
   - url: https://air.api.digital.health.nz
     description: PROD - Internal Health NZ endpoint. /fhir/R4 with Api-Version omitted or Api-Version=1 uses version 1. /fhir/R4 with Api-Version=2 uses version 2.

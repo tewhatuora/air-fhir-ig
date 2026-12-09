@@ -2,7 +2,7 @@ openapi: 3.0.4
 info:
   title: AIR ImmSoT API
   description: "This API provides the ability to create, modify and retrieve Immunisation records and retrieve CarePlan immunisation plans/schedules from AIR ImmSoT for approved external system-to-system clients."
-  version: "2.0.0-SNAPSHOT"
+  version: "1.30.0-SNAPSHOT"
 servers:
   - url: https://api.air.digital.health.nz/s2s/fhir/R4
     description: PROD - External system-to-system endpoint for version 1

@@ -756,4 +756,10 @@ The following rejection rules must be passed before an immunisation event can be
     <td>4. 422</td>
     <td>4.&nbsp;&nbsp;&nbsp;{"resourceType":"OperationOutcome","issue":[{"severity":"error","code":"invariant","diagnostics":"Serology&nbsp;&nbsp;&nbsp;result value code system version cannot be greater than 25 characters"}]}</td>
   </tr>
+  <tr>
+    <td>rejection_privacy_criteria</td>
+    <td>An immunisation event received via <code>$upsert</code> (and not from the HealthLink broker) is rejected when all of the following conditions apply: the consumer has no matching ImmSOT record; the event is legacy with <code>occurrenceDateTime</code> before 2023-12-03; and at least one privacy risk condition is met. Risk conditions are an opt-off consumer status, no NIR records for the consumer, the consumer was born before 2006, or the Immunization is missing the <code>edit</code> tag from the <a href="CodeSystem-air-processing-terms.html">AIR Processing Terms code system</a>. The required consent tag is: <code>edit - "Processing consent has been given"</code>. Privacy rejection reason codes are <code>NIR_OPT_OFF</code>, <code>NO_NIR_MIGRATION</code>, and <code>BORN_BEFORE_2006</code>.</td>
+    <td>422</td>
+    <td>{ "resourceType": "OperationOutcome", "issue": [{"severity": "error", "code": "processing", "diagnostics": "Upsert rejection BORN_BEFORE_2006"}]}</td>
+  </tr>
 </tbody></table>

@@ -81,6 +81,7 @@ yq '
   "ExtensionInteger",
   "ExtensionString",
   "LogicalReference",
+  "PrivacyRejectionReason",
   "OperationOutcome",
   "RelatedPerson",
   "Observation",
@@ -118,6 +119,7 @@ yq '
   "403",
   "404",
   "422",
+  "Upsert422",
   "429",
   "500"
 ])
@@ -132,6 +134,8 @@ yq '
   "InternalError",
   "NotFound",
   "CreatePayload",
+  "LegacyUpsertWithConsent",
+  "PrivacyCriteriaFailure",
   "UpdatePayload",
   "UpdateDQIgnore",
   "OrchestrationResult",

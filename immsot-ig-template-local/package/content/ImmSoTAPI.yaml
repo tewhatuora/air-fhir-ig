@@ -2,7 +2,7 @@ openapi: 3.0.4
 info:
   title: AIR ImmSoT API
   description: "This API provides the ability to create, modify and retrieve Immunisation records from AIR ImmSoT database. It also allows reading and updating consumer records. API versioning: Internal Health NZ consumers call https://air.api.digital.health.nz/fhir/R4. If Api-Version is omitted, version 1 behaviour applies. Api-Version=1 selects version 1 behaviour. Api-Version=2 selects version 2 behaviour. External consumers call https://api.air.digital.health.nz/s2s/fhir/R4 for version 1. External consumers call https://api.air.digital.health.nz/s2s/fhir/R4/v2 for version 2. Both external paths are gateway routes that forward to the internal /fhir/R4 backend with the appropriate Api-Version header."
-  version: "2.0.0-SNAPSHOT"
+  version: "2.3.0-SNAPSHOT"
 servers:
   - url: https://air.api.digital.health.nz
     description: PROD - Internal Health NZ endpoint. /fhir/R4 with Api-Version omitted or Api-Version=1 uses version 1. /fhir/R4 with Api-Version=2 uses version 2.
@@ -495,6 +495,10 @@ paths:
         2. If single match found, update the matched event
         3. If multiple events found, create a new event (duplicate Data Quality violation will be raised).
         4. Failure to process the event, reject the request
+
+        For an Immunization received outside the HealthLink broker flow, AIR applies a privacy check when occurrenceDateTime is before 2023-12-03 and no matching ImmSOT record exists. AIR rejects the record if the consumer has an opt-off status, has no NIR records, was born before 2006, or the request is missing a meta.tag with system https://standards.digital.health.nz/ns/air-processing-terms and code edit. The edit tag indicates that processing consent has been given and is required for legacy records in scope of this check. A matching existing ImmSOT record or a record received from the HealthLink broker is exempt from this privacy rejection check.
+
+        A privacy rejection returns HTTP 422 with an OperationOutcome. Rejected records are not committed, and substantive immunisation event data is not included in the rejection response or retained in application logs.
       parameters:
         - $ref: '#/components/parameters/UserID'
         - $ref: '#/components/parameters/X-Correlation-ID'
@@ -512,8 +516,8 @@ paths:
             schema:
               $ref: '#/components/schemas/AirImmunization'
             examples:
-              upsertExample:
-                $ref: '#/components/examples/CreatePayload'
+              legacyWithConsent:
+                $ref: '#/components/examples/LegacyUpsertWithConsent'
       responses:
         "200":
           description: Ok
@@ -522,6 +526,8 @@ paths:
           $ref: '#/components/responses/400'
         "403":
           $ref: '#/components/responses/403'
+        "422":
+          $ref: '#/components/responses/Upsert422'
         "429":
           $ref: '#/components/responses/429'
         "500":
@@ -1997,6 +2003,13 @@ components:
           properties:
             code:
               type: string
+    PrivacyRejectionReason:
+      description: Privacy rejection reason codes. These are not a separate FHIR resource field.
+      type: string
+      enum:
+        - NIR_OPT_OFF
+        - NO_NIR_MIGRATION
+        - BORN_BEFORE_2006
     OperationOutcome:
       type: object
       properties:
@@ -2350,6 +2363,21 @@ components:
           examples:
             InvalidDataEg:
               $ref: '#/components/examples/InvalidData'
+    Upsert422:
+      description: |
+        Data validation or privacy criteria failure. [Privacy rejection reason codes](#/components/schemas/PrivacyRejectionReason) are:
+        - NIR_OPT_OFF
+        - NO_NIR_MIGRATION
+        - BORN_BEFORE_2006
+      content:
+        application/fhir+json:
+          schema:
+            $ref: '#/components/schemas/OperationOutcome'
+          examples:
+            InvalidDataEg:
+              $ref: '#/components/examples/InvalidData'
+            PrivacyCriteriaFailureEg:
+              $ref: '#/components/examples/PrivacyCriteriaFailure'
     "429":
       description: Too Many Requests
       content:
@@ -3209,6 +3237,44 @@ components:
           - severity: error
             code: not-found
             diagnostics: Immunisation event not found
+    LegacyUpsertWithConsent:
+      summary: Legacy upsert with processing consent
+      value:
+        resourceType: Immunization
+        meta:
+          tag:
+            - system: https://standards.digital.health.nz/ns/air-processing-terms
+              code: edit
+              display: Processing consent has been given
+        patient:
+          reference: https://api.hip.digital.health.nz/fhir/nhi/v1/Patient/ZZZ7541
+          identifier:
+            system: https://standards.digital.health.nz/ns/nhi-id
+            value: ZZZ7541
+        occurrenceDateTime: '2023-01-29T00:00:00.000+13:00'
+        location:
+          reference: https://api.hip.digital.health.nz/fhir/hpi/v1/Location/FZZ835-E
+          identifier:
+            system: https://standards.digital.health.nz/ns/hpi-facility-id
+            value: FZZ835-E
+        status: completed
+        statusReason:
+          coding:
+            - system: https://standards.digital.health.nz/ns/air-status-reason-terms
+              code: GIVEN
+        vaccineCode:
+          coding:
+            - system: http://hl7.org/fhir/sid/cvx
+              code: '03'
+          text: Priorix
+    PrivacyCriteriaFailure:
+      summary: Legacy upsert rejected by privacy criteria
+      value:
+        resourceType: OperationOutcome
+        issue:
+          - severity: error
+            code: processing
+            diagnostics: Upsert rejection BORN_BEFORE_2006
     CreatePayload:
       summary: Create request payload example
       value:

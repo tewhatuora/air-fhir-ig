@@ -193,6 +193,12 @@ The record is rejected if one or more of these privacy risk conditions apply:
 * the consumer was born before 2006; or
 * the request does not contain a meta tag with system <code>https://standards.digital.health.nz/ns/air-processing-terms</code> and code <code>edit</code>.
 
+The privacy rejection reason codes are:
+
+* <code>NIR_OPT_OFF</code>
+* <code>NO_NIR_MIGRATION</code>
+* <code>BORN_BEFORE_2006</code>
+
 The <code>edit</code> tag means that processing consent has been given. It SHALL be present on legacy <code>$upsert</code> Immunization resources in scope of this check. A matching existing ImmSOT record or an incoming record from the HealthLink broker is exempt from this privacy rejection check.
 
 Rejected records SHALL NOT be committed to the <code>immunisation_event</code> table. Substantive immunisation event data SHALL also not be retained in application logs for records rejected by this check.

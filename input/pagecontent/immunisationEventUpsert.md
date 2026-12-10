@@ -188,7 +188,7 @@ AIR returns the created or updated Immunization resource. If there were any fail
 
 ##### Privacy criteria failure response
 
-For a legacy <code>$upsert</code> received outside the HealthLink broker flow, AIR returns HTTP 422 and an OperationOutcome when the privacy criteria are not met. Substantive immunisation event data SHALL NOT be included in the rejection response or retained in application logs.
+For a legacy <code>$upsert</code> received outside the HealthLink broker flow, AIR returns HTTP 422 and an OperationOutcome when the privacy criteria are not met. The privacy rejection reason codes are <code>NIR_OPT_OFF</code>, <code>NO_NIR_MIGRATION</code>, and <code>BORN_BEFORE_2006</code>. Substantive immunisation event data SHALL NOT be included in the rejection response or retained in application logs.
 
 ```json
 {

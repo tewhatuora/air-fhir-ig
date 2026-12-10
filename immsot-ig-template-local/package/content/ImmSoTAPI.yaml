@@ -2,7 +2,7 @@ openapi: 3.0.4
 info:
   title: AIR ImmSoT API
   description: "This API provides the ability to create, modify and retrieve Immunisation records from AIR ImmSoT database. It also allows reading and updating consumer records"
-  version: "1.27.0"
+  version: "1.30.0-SNAPSHOT"
 servers:
   - url: https://air.api.digital.health.nz
     description: PROD - Internal Health NZ endpoint. /fhir/R4 with Api-Version omitted or Api-Version=1 uses version 1. /fhir/R4 with Api-Version=2 uses version 2.
@@ -512,8 +512,8 @@ paths:
             schema:
               $ref: '#/components/schemas/AirImmunization'
             examples:
-              upsertExample:
-                $ref: '#/components/examples/CreatePayload'
+              legacyWithConsent:
+                $ref: '#/components/examples/LegacyUpsertWithConsent'
       responses:
         "200":
           description: Ok
@@ -522,6 +522,8 @@ paths:
           $ref: '#/components/responses/400'
         "403":
           $ref: '#/components/responses/403'
+        "422":
+          $ref: '#/components/responses/Upsert422'
         "429":
           $ref: '#/components/responses/429'
         "500":
@@ -1997,6 +1999,13 @@ components:
           properties:
             code:
               type: string
+    PrivacyRejectionReason:
+      description: Privacy rejection reason codes. These are not a separate FHIR resource field.
+      type: string
+      enum:
+        - NIR_OPT_OFF
+        - NO_NIR_MIGRATION
+        - BORN_BEFORE_2006
     OperationOutcome:
       type: object
       properties:
@@ -2350,6 +2359,21 @@ components:
           examples:
             InvalidDataEg:
               $ref: '#/components/examples/InvalidData'
+    Upsert422:
+      description: |
+        Data validation or privacy criteria failure. [Privacy rejection reason codes](#/components/schemas/PrivacyRejectionReason) are:
+        - NIR_OPT_OFF
+        - NO_NIR_MIGRATION
+        - BORN_BEFORE_2006
+      content:
+        application/fhir+json:
+          schema:
+            $ref: '#/components/schemas/OperationOutcome'
+          examples:
+            InvalidDataEg:
+              $ref: '#/components/examples/InvalidData'
+            PrivacyCriteriaFailureEg:
+              $ref: '#/components/examples/PrivacyCriteriaFailure'
     "429":
       description: Too Many Requests
       content:
@@ -3209,6 +3233,44 @@ components:
           - severity: error
             code: not-found
             diagnostics: Immunisation event not found
+    LegacyUpsertWithConsent:
+      summary: Legacy upsert with processing consent
+      value:
+        resourceType: Immunization
+        meta:
+          tag:
+            - system: https://standards.digital.health.nz/ns/air-processing-terms
+              code: edit
+              display: Processing consent has been given
+        patient:
+          reference: https://api.hip.digital.health.nz/fhir/nhi/v1/Patient/ZZZ7541
+          identifier:
+            system: https://standards.digital.health.nz/ns/nhi-id
+            value: ZZZ7541
+        occurrenceDateTime: '2023-01-29T00:00:00.000+13:00'
+        location:
+          reference: https://api.hip.digital.health.nz/fhir/hpi/v1/Location/FZZ835-E
+          identifier:
+            system: https://standards.digital.health.nz/ns/hpi-facility-id
+            value: FZZ835-E
+        status: completed
+        statusReason:
+          coding:
+            - system: https://standards.digital.health.nz/ns/air-status-reason-terms
+              code: GIVEN
+        vaccineCode:
+          coding:
+            - system: http://hl7.org/fhir/sid/cvx
+              code: '03'
+          text: Priorix
+    PrivacyCriteriaFailure:
+      summary: Legacy upsert rejected by privacy criteria
+      value:
+        resourceType: OperationOutcome
+        issue:
+          - severity: error
+            code: processing
+            diagnostics: Upsert rejection BORN_BEFORE_2006
     CreatePayload:
       summary: Create request payload example
       value:

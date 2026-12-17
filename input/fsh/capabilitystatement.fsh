@@ -1,6 +1,6 @@
 // ============================================================
 // AIR ImmSoT Capability Statement
-// Aligned with OpenAPI Spec v2.1.0
+// Aligned with OpenAPI Spec v2.3.0
 // 
 // Versioning convention:
 //   - This CapabilityStatement version should match the OpenAPI spec version.
@@ -16,7 +16,7 @@ InstanceOf: CapabilityStatement
 Usage: #definition
 
 * url = "https://standards.digital.health.nz/fhir/air/CapabilityStatement/AIRCapabilityStatement"
-* version = "2.1.0"
+* version = "2.3.0"
 * name = "AIRCapabilityStatement"
 * title = "AIR FHIR Server Capability Statement"
 * status = #active
@@ -437,19 +437,15 @@ Returns all versions of an ImmSoT consumer as a FHIR history Bundle. Each entry 
 * rest.resource[=].profile = Canonical(AIRCarePlan)
 * rest.resource[=].documentation = """Read a consumer's immunisation plan (schedule). Each CarePlan represents a single Antigen Group Vaccination (AGV) schedule and links planned ImmunizationRecommendation events and administered Immunization resources."""
 
-* rest.resource[=].interaction[0].code = #search-type
-* rest.resource[=].interaction[=].documentation = """**GET** `[base]/CarePlan/$view?nhi={NHI}`
+* rest.resource[=].operation[0].name = "view"
+* rest.resource[=].operation[=].definition = "https://standards.digital.health.nz/fhir/air/OperationDefinition/CarePlan-view"
+* rest.resource[=].operation[=].documentation = """**GET** `[base]/CarePlan/$view?patient={NHI}`
 
-Returns the consumer's full immunisation plan as a Bundle containing CarePlan, Immunization, and ImmunizationRecommendation resources.
+Returns an AIR CarePlan View collection Bundle with the consumer's assigned schedules, active scheduled events and matched immunisations. An empty bundle tagged `REDACTED` indicates suppression; an empty bundle without that tag indicates no assigned schedules.
 
 **Required scope:** `system/CarePlan.s`
 
-**Responses:** `200 OK` (CarePlanBundle), `400`, `403`, `429`, `500`"""
-
-* rest.resource[=].searchParam[0].name = "nhi"
-* rest.resource[=].searchParam[=].definition = "https://standards.digital.health.nz/fhir/air/SearchParameter/CarePlan-nhi"
-* rest.resource[=].searchParam[=].type = #token
-* rest.resource[=].searchParam[=].documentation = "NHI identifier of the patient/consumer whose immunisation plan to retrieve. Required."
+**Responses:** `200 OK` (AIR CarePlan View Bundle), `404 Not Found` (OperationOutcome with `issue.code = not-found`), `400`, `403`, `429`, `500`"""
 
 // ─── System-level Interactions ────────────────────────────────────────────────
 

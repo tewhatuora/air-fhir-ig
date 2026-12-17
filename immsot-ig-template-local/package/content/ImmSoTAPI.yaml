@@ -735,26 +735,32 @@ paths:
     get:
       operationId: viewCarePlans
       description: |
-        Read a consumer's immunisation plan / schedule
+        Returns the AIR CarePlan View collection for a consumer. The Bundle contains assigned schedules, active scheduled events and matched immunisations. An empty Bundle with the REDACTED security tag indicates suppressed information; an empty Bundle without that tag indicates no assigned schedules.
       parameters:
         - $ref: '#/components/parameters/UserID'
         - $ref: '#/components/parameters/X-Correlation-ID'
         - $ref: '#/components/parameters/X-Api-Key'
         - $ref: '#/components/parameters/Api-Version'
-        - name: nhi
+        - name: patient
           in: query
-          description: The NHI identifier of the patient/consumer
+          description: The consumer's National Health Index (NHI) identifier
           required: true
           schema:
             type: string
           example: ZCZ1947
       responses:
         "200":
-          description: Ok
+          description: AIR CarePlan View collection Bundle conforming to the AIR CarePlan View Bundle profile. Empty responses distinguish suppressed information (REDACTED) from consumers with no schedules.
           content:
             application/fhir+json:
               schema:
                 $ref: '#/components/schemas/CarePlanBundle'
+        "404":
+          description: Consumer not found.
+          content:
+            application/fhir+json:
+              schema:
+                $ref: '#/components/schemas/OperationOutcome'
         "400":
           $ref: '#/components/responses/400'
         "403":
@@ -820,28 +826,44 @@ components:
           type: string
     AirCarePlan:
       type: object
+      required: [resourceType, identifier, status, intent, category, subject]
       properties:
         resourceType:
           type: string
-        id:
-          type: string
-        instantiatesCanonical:
+          enum: [CarePlan]
+        identifier:
           type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Identifier'
+        instantiatesUri:
+          type: array
+          maxItems: 1
           items:
             type: string
+            format: uri
         status:
           type: string
         intent:
           type: string
+          enum: [plan]
+        category:
+          type: array
+          minItems: 1
+          maxItems: 1
+          items:
+            $ref: '#/components/schemas/CodeableConcept'
         title:
           type: string
         description:
           type: string
         subject:
           type: object
+          required: [reference, identifier]
           properties:
             reference:
               type: string
+              format: uri
             identifier:
               $ref: '#/components/schemas/Identifier'
         period:
@@ -970,6 +992,7 @@ components:
                 $ref: '#/components/schemas/CodeableConcept'
     AirImmunizationRecommendation:
       type: object
+      required: [resourceType, identifier, patient, date, recommendation]
       properties:
         resourceType:
           type: string
@@ -981,6 +1004,11 @@ components:
               type: array
               items:
                 type: string
+        identifier:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Identifier'
         patient:
           $ref: '#/components/schemas/LogicalReference'
         date:
@@ -988,11 +1016,11 @@ components:
           format: date-time
         recommendation:
           type: array
+          minItems: 1
+          maxItems: 1
           items:
             type: object
             properties:
-              id:
-                type: string
               extension:
                 type: array
                 items:
@@ -2253,20 +2281,57 @@ components:
                 $ref: '#/components/schemas/AirImmunization'
     CarePlanBundle:
       type: object
+      description: FHIR collection Bundle conforming to the AIR CarePlan View Bundle profile. Empty Bundles are tagged REDACTED only when the consumer's information is suppressed.
+      required: [resourceType, type, timestamp]
       properties:
         resourceType:
           type: string
+          enum: [Bundle]
         type:
           type: string
+          enum: [collection]
+        timestamp:
+          type: string
+          format: date-time
+          description: When AIR calculated the plan.
+        meta:
+          type: object
+          properties:
+            security:
+              type: array
+              description: Includes v3-ObservationValue#REDACTED only when the consumer's information is suppressed.
+              items:
+                type: object
+                properties:
+                  system:
+                    type: string
+                    format: uri
+                    example: http://terminology.hl7.org/CodeSystem/v3-ObservationValue
+                  code:
+                    type: string
+                    example: REDACTED
         link:
-          $ref: '#/components/schemas/Link'
+          type: array
+          maxItems: 1
+          items:
+            type: object
+            required: [relation, url]
+            properties:
+              relation:
+                type: string
+                enum: [self]
+              url:
+                type: string
+                format: uri
         entry:
           type: array
           items:
             type: object
+            required: [fullUrl, resource]
             properties:
               fullUrl:
                 type: string
+                description: urn:uuid for CarePlan and ImmunizationRecommendation; absolute URL for Immunization.
               resource:
                 oneOf:
                   - $ref: "#/components/schemas/AirCarePlan"
@@ -2357,8 +2422,8 @@ components:
           schema:
             $ref: '#/components/schemas/OperationOutcome'
           examples:
-            TooManyReuqestEg:
-              $ref: '#/components/examples/TooManyReuqest'
+            TooManyRequestEg:
+              $ref: '#/components/examples/TooManyRequest'
     "500":
       description: Internal Server Error
       content:
@@ -3185,7 +3250,7 @@ components:
           - severity: error
             code: exception
             diagnostics: Preconditioned Failed
-    TooManyReuqest:
+    TooManyRequest:
       summary: A 429 response example
       value:
         resourceType: OperationOutcome

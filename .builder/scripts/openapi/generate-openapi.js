@@ -748,28 +748,29 @@ const openapi = {
         operationId: 'viewCarePlans',
         tags: ['CarePlan'],
         summary: 'Read a consumer\'s immunisation plan/schedule',
-        description: 'Returns a Bundle containing CarePlan, Immunization, and ImmunizationRecommendation resources for the specified consumer.',
+        description: 'Returns an AIR CarePlan View collection Bundle for the specified consumer. A successful response contains the assigned schedules, active scheduled events and matched immunisations; an empty Bundle is tagged REDACTED when information is suppressed, and otherwise indicates there are no schedules.',
         parameters: [
           { $ref: '#/components/parameters/UserID' },
           { $ref: '#/components/parameters/X-Correlation-ID' },
           { $ref: '#/components/parameters/X-Api-Key' },
           { $ref: '#/components/parameters/Api-Version' },
           {
-            name: 'nhi',
+            name: 'patient',
             in: 'query',
             required: true,
-            description: 'The NHI identifier of the patient/consumer.',
+            description: 'The consumer\'s National Health Index (NHI) identifier.',
             schema: { type: 'string', example: 'ZCZ1947' },
           },
         ],
         responses: {
           200: {
-            description: 'OK',
+            description: 'AIR CarePlan View collection Bundle (AIR CarePlan View Bundle profile). Empty responses distinguish suppressed information (REDACTED) from consumers with no schedules.',
             content: {
               'application/fhir+json': { schema: { $ref: '#/components/schemas/CarePlanBundle' } },
             },
           },
           400: { $ref: '#/components/responses/400' },
+          404: { $ref: '#/components/responses/404' },
           403: { $ref: '#/components/responses/403' },
           429: { $ref: '#/components/responses/429' },
           500: { $ref: '#/components/responses/500' },
@@ -1083,18 +1084,37 @@ const openapi = {
 
       CarePlanBundle: {
         type: 'object',
-        description: 'FHIR Bundle containing CarePlan, Immunization, and ImmunizationRecommendation resources for a consumer\'s immunisation schedule.',
+        description: 'FHIR collection Bundle conforming to the AIR CarePlan View Bundle profile. Entries contain AIR CarePlan, AIR ImmunizationRecommendation, or AIR Immunization resources. CarePlan and recommendation entries use urn:uuid fullUrls; Immunization entries use absolute URLs.',
+        required: ['resourceType', 'type', 'timestamp'],
         properties: {
           resourceType: { type: 'string', enum: ['Bundle'] },
-          type:         { type: 'string' },
-          link:         { type: 'array', items: { type: 'object' } },
+          type:         { type: 'string', enum: ['collection'] },
+          timestamp:    { type: 'string', format: 'date-time', description: 'When AIR calculated the plan.' },
+          meta: {
+            type: 'object',
+            properties: {
+              security: {
+                type: 'array',
+                description: 'Includes v3-ObservationValue#REDACTED only when the consumer\'s information is suppressed.',
+                items: {
+                  type: 'object',
+                  properties: {
+                    system: { type: 'string', format: 'uri', example: 'http://terminology.hl7.org/CodeSystem/v3-ObservationValue' },
+                    code: { type: 'string', example: 'REDACTED' },
+                  },
+                },
+              },
+            },
+          },
+          link:         { type: 'array', maxItems: 1, items: { type: 'object', required: ['relation', 'url'], properties: { relation: { type: 'string', enum: ['self'] }, url: { type: 'string', format: 'uri' } } } },
           entry: {
             type: 'array',
             items: {
               type: 'object',
+              required: ['fullUrl', 'resource'],
               properties: {
-                fullUrl:  { type: 'string' },
-                resource: { type: 'object', description: 'One of: CarePlan, Immunization, ImmunizationRecommendation.' },
+                fullUrl:  { type: 'string', description: 'urn:uuid for CarePlan and ImmunizationRecommendation; absolute URL for Immunization.' },
+                resource: { type: 'object', description: 'One of: AIR CarePlan, AIR ImmunizationRecommendation, AIR Immunization.' },
               },
             },
           },

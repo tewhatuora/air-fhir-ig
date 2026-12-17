@@ -1,13 +1,9 @@
-**NOTE: THIS PAGE DESCRIBES FEATURES UNDERGOING DEVELOPMENT, SO IS PROVIDED FOR INFORMATION ONLY.**
+**This profile is used by the AIR CarePlan/$view operation.**
 
 ### Introduction
 
-The FHIR CarePlan resource is a structured representation of a consumer’s assigned immunisation schedule, supporting coordination, tracking, and delivery of vaccinations across various antigen groups. Within the immunisation domain, each CarePlan defines a specific Antigen Group Vaccination (AGV) schedule for an individual and organises all related vaccination activities into a coherent and accessible format.
+An AIR CarePlan represents one assigned antigen-group vaccination schedule for a consumer. The CarePlan has one activity for each active scheduled event (CPE, PPE, or EE). Each activity has exactly one planned-activity reference to the corresponding AIR ImmunizationRecommendation; activities for planned events (CPE and PPE) may also reference one or more matched Immunizations. Expected-event (EE) activities do not use performed-activity references.
 
-In this context, the CarePlan serves as a central framework that brings together planned immunisation events and corresponding recorded vaccine administrations. Planned events are represented using ImmunizationRecommendation resources, indicating doses that are scheduled based on clinical guidelines and timing. When a vaccine dose is administered, the corresponding Immunization resource is linked back to the relevant planned activity in the CarePlan.
+ImmSOT is not a FHIR server. CarePlan and ImmunizationRecommendation entries in the `$view` response use `urn:uuid` Bundle `fullUrl` values and carry stable business identifiers rather than FHIR `id` values. Activity references use the corresponding Bundle `fullUrl`; see [identity](careplanViewIdentity.html), [lifecycle](careplanViewLifecycle.html), and [references](careplanViewReferences.html).
 
-This approach ensures that each immunisation event is traceable and that care delivery is aligned with national immunisation protocols. Each CarePlan acts as a living record of a consumer's immunisation journey for a particular antigen group, capturing past, present, and future planned doses. The activities within the CarePlan are typically ordered by due date, offering a clear and chronological view of the vaccination schedule. This helps healthcare providers monitor compliance, identify overdue or upcoming vaccinations, and coordinate follow-up actions.
-
-Additionally, the CarePlan supports automation and interoperability. When a consumer is on-boarded into the immunisation system, relevant AGV schedules are automatically assigned. CarePlans are created to reflect the full scope of required immunisations.
-
-This profile on the FHIR R4 CarePlan resource adds two extensions from the R5+ CarePlan, to more easily represent Immunization and ImmunizationRecommendation links, and to be better aligned with the future direction of FHIR.
+The AIR CarePlan profile constrains the schedule identifier, consumer subject, plan intent, category, and activity extensions. The complete response is a collection conforming to the [AIR CarePlan View Bundle](StructureDefinition-air-careplan-view-bundle.html) profile. See [View Consumer Planned Events](careplanView.html) for the operation and its response outcomes.

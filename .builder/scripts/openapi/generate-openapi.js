@@ -771,6 +771,7 @@ const openapi = {
           },
           400: { $ref: '#/components/responses/400' },
           403: { $ref: '#/components/responses/403' },
+          404: { $ref: '#/components/responses/404' },
           429: { $ref: '#/components/responses/429' },
           500: { $ref: '#/components/responses/500' },
         },
@@ -979,7 +980,7 @@ const openapi = {
               type: 'object',
               properties: {
                 targetDisease: { $ref: '#/components/schemas/CodeableConceptArray' },
-                doseNumberPositiveInt: { type: 'integer' },
+                doseNumberPositiveInt: { type: 'integer', minimum: 1 },
               },
             },
           },
@@ -1061,6 +1062,67 @@ const openapi = {
         },
       },
 
+      AirCarePlan: {
+        type: 'object',
+        required: ['resourceType', 'status', 'intent', 'subject'],
+        properties: {
+          resourceType: { type: 'string', enum: ['CarePlan'] },
+          identifier: { $ref: '#/components/schemas/IdentifierArray' },
+          instantiatesUri: { type: 'array', items: { type: 'string', format: 'uri' } },
+          status: { type: 'string', enum: ['draft', 'active', 'on-hold', 'revoked', 'completed', 'entered-in-error', 'unknown'] },
+          intent: { type: 'string', enum: ['proposal', 'plan', 'order', 'option'] },
+          category: { $ref: '#/components/schemas/CodeableConceptArray' },
+          title: { type: 'string' },
+          subject: { $ref: '#/components/schemas/LogicalReference' },
+          activity: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                extension: { $ref: '#/components/schemas/AirExtension' },
+              },
+            },
+          },
+        },
+      },
+
+      AirImmunizationRecommendation: {
+        type: 'object',
+        required: ['resourceType', 'patient', 'date', 'recommendation'],
+        properties: {
+          resourceType: { type: 'string', enum: ['ImmunizationRecommendation'] },
+          identifier: { $ref: '#/components/schemas/IdentifierArray' },
+          patient: { $ref: '#/components/schemas/LogicalReference' },
+          date: { type: 'string', format: 'date-time' },
+          recommendation: {
+            type: 'array',
+            minItems: 1,
+            items: {
+              type: 'object',
+              required: ['forecastStatus', 'doseNumberPositiveInt'],
+              properties: {
+                vaccineCode: { $ref: '#/components/schemas/CodeableConceptArray' },
+                forecastStatus: { $ref: '#/components/schemas/CodeableConcept' },
+                forecastReason: { $ref: '#/components/schemas/CodeableConceptArray' },
+                dateCriterion: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      code: { $ref: '#/components/schemas/CodeableConcept' },
+                      value: { type: 'string', format: 'date' },
+                    },
+                  },
+                },
+                series: { type: 'string' },
+                doseNumberPositiveInt: { type: 'integer', minimum: 1 },
+                extension: { $ref: '#/components/schemas/AirExtension' },
+              },
+            },
+          },
+        },
+      },
+
       AcknowledgementBundle: {
         type: 'object',
         description: 'FHIR Bundle (type=message) for immunisation update acknowledgement.',
@@ -1083,18 +1145,27 @@ const openapi = {
 
       CarePlanBundle: {
         type: 'object',
-        description: 'FHIR Bundle containing CarePlan, Immunization, and ImmunizationRecommendation resources for a consumer\'s immunisation schedule.',
+        description: 'FHIR collection Bundle containing CarePlan, Immunization, and ImmunizationRecommendation resources for a consumer\'s immunisation schedule.',
+        required: ['resourceType', 'type'],
         properties: {
           resourceType: { type: 'string', enum: ['Bundle'] },
-          type:         { type: 'string' },
+          type:         { type: 'string', enum: ['collection'] },
+          timestamp:    { type: 'string', format: 'date-time' },
           link:         { type: 'array', items: { type: 'object' } },
           entry: {
             type: 'array',
             items: {
               type: 'object',
+              required: ['fullUrl', 'resource'],
               properties: {
-                fullUrl:  { type: 'string' },
-                resource: { type: 'object', description: 'One of: CarePlan, Immunization, ImmunizationRecommendation.' },
+                fullUrl: { type: 'string' },
+                resource: {
+                  oneOf: [
+                    { $ref: '#/components/schemas/AirCarePlan' },
+                    { $ref: '#/components/schemas/AirImmunization' },
+                    { $ref: '#/components/schemas/AirImmunizationRecommendation' },
+                  ],
+                },
               },
             },
           },

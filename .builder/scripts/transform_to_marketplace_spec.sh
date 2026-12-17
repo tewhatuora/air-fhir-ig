@@ -158,8 +158,6 @@ yq '
   "system/CarePlan.s"
 ])
 |
-.components.securitySchemes.OAuth2Implicit.flows.implicit.authorizationUrl = "https://api.auth.digital.health.nz/realms/hnz-integration/protocol/openid-connect/token"
-|
 .components.parameters |= pick([
   "ID",
   "X-Correlation-ID",

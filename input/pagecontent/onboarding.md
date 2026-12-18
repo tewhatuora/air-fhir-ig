@@ -32,18 +32,24 @@ Health providers without an agreement wanting access to **Get, Search, Update** 
     - Product Risk Assessment Form
 3. Review which APIs and operations your application requires to integrate with. For example, AIR Search requires a valid NHI number - better user experience may be provided by accessing the NHI prior to requesting a consumer’s immunisation history. If your application requires enrichment of Immunisation data with Patient or Location resources, then NHI and/or HPI compliance is required.
     - [Explore APIs and digital services](https://www.tewhatuora.govt.nz/health-services-and-programmes/digital-health/digital-services-hub/explore-apis-digital-services)
-    - Review the [API](./API.html)  page in this Implementation Guide to determine which API operations your application requires.
-4. Request access to digital assets, providing application and use case details using the [Digital Services Hub Support form](https://mohapis.atlassian.net/servicedesk/customer/portal/3/group/35/create/122). Once this has been approved you will receive credentials to the Mock+ environment, which hosts stubs that API consumers can use for early testing.
+    - Review the [API](./API.html) page in this Implementation Guide to determine which API operations your application requires.
+4. Request access to digital assets, providing application and use case details using the [Digital Services Hub Support form](https://mohapis.atlassian.net/servicedesk/customer/portal/3/group/35/create/122). Once this has been approved you will receive credentials to the Mock+ environment, which hosts stubs that API consumers can use for early development.
 5. Ensure that your own firewall changes have been requested for Test and Production environments.
 
 ### Integration and Testing
-1. Complete your development and testing using the Mock+ environment.
-2. When you are ready for compliance testing, log a ticket using the [Digital Services Hub Support & Feedback form](https://mohapis.atlassian.net/servicedesk/customer/portal/3/group/35/create/112).
-    - Compliance Test environment access will be provided in coordination with AIR product team support.
-    - Preview the [AIR compliance tests](./complianceTestingBaseAPITests.html) in this Implementation Guide under the Compliance Testing menu item.
-    - Test evidence to be provided includes screen shots and API responses. A demo of your application to an AIR test analyst may be requested.
+1. When you are ready for advanced development and testing, log a ticket using the [Digital Services Hub Support & Feedback form](https://mohapis.atlassian.net/servicedesk/customer/portal/3/group/35/create/112).
+    - Compliance Test (UAT) environment access will be provided in coordination with AIR product team support.
     - Estimates of expected loads and volumes will be required for HNZ capacity planning and rate limiting. Load and volume testing could be required depending on use case.
     - Coordination will be required if HPI and NHI compliance is required.
+    - You will be issued the Organisation, Facility, Health Worker and Patient identifiers you may use.
+    - Certain identifiers are reserved for compliance testing and HNZ exclusive use. You will be informed of these.
+    - Complete your development and testing using the Mock+ and UAT environments. 
+    - Functional and non-functional requirements are provided in this document: [AIR API Integration Detailed Requirements](https://static.info.content.health.nz/docs/health-pros/topics/immunisations/AIR/AIR-API-integration-detailed-requirements.pdf)
+2. When you are ready for compliance testing, coordinate with the AIR product team.
+    - Preview the [AIR compliance tests](./complianceTestingBaseAPITests.html) in this Implementation Guide under the Compliance Testing menu item.
+    - The AIR product team may supply a Microsoft Word document to record your testing.
+    - Test evidence to be provided includes screen shots and API responses. A demo of your application to an AIR test analyst may be requested.
+    - Some tests require the AIR test analyst to update records you created or alter Patient data, in order to generate notifications for your application to consume. Allow time for this to occur.
     - Regular catch-ups and escalation pathways will be available.
 3. Submit the results of the compliance tests to the AIR product team. You will be required to submit the following Documents:
     - Production Assessment Questionnaire
@@ -65,7 +71,7 @@ Health providers without an agreement wanting access to **Get, Search, Update** 
 Notes
 
 - Please allow at least 5 working days for *compliance environment applications* to be processed.
-- Please allow at least 2 weeks for *compliance testing* to be signed off and returned.
+- Please allow at least 2 weeks after completion of test execution for *compliance testing* to be signed off and returned.
 - If *Production credentials* are required by a large number of organisations accessing your product, please get in touch to discuss options around bulk credential requests and how we can streamline this process.
 
 ## Assistance

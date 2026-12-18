@@ -1,3 +1,6 @@
+This page highlights selected requirements subscribers to the AIR APIs are to meet. Complete requirements are provided in the document:
+- [AIR API Integration Detailed Requirements](https://static.info.content.health.nz/docs/health-pros/topics/immunisations/AIR/AIR-API-integration-detailed-requirements.pdf)
+
 ### Resource representation: Json
 Only JSON is supported by this implementation.
 
